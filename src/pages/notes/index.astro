@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import NoteCard from '../../components/blog/NoteCard.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import StickerCard from '../../components/blog/StickerCard.astro';
+
+const posts = (await getCollection('notes')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<style>
+	main {
+		width: 100%;
+		flex-grow: 1;
+		padding: 3rem 0;
+	}
+
+	section {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+		width: 100%;
+		max-width: 960px;
+		margin: 0 auto;
+	}
+
+	section > * {
+		width: 100%;
+	}
+
+	@media (max-width: 720px) {
+		section {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section>
+				{posts.map((post) => (
+					<>
+						{post.data.type === 'post' && (
+							<PostCard id={post.id} {...post.data} />
+							)}
+							{post.data.type === 'note' && (
+								<NoteCard id={post.id} {...post.data} />
+							)}
+						{post.data.type === 'sticker' && (
+							<StickerCard id={post.id} {...post.data} />
+						)}
+					</>
+				))}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>

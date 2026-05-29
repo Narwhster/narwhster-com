@@ -1,0 +1,236 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+import { topicSlug } from '../../lib/topics';
+
+const allEntries = await getCollection('notes');
+
+export async function getStaticPaths() {
+	const entries = await getCollection('notes');
+	const topicMap = new Map<string, string>();
+
+	for (const entry of entries) {
+		if ('topic' in entry.data && entry.data.topic) {
+			topicMap.set(topicSlug(entry.data.topic), entry.data.topic);
+		}
+	}
+
+	return [...topicMap].map(([slug, topic]) => ({
+		params: { topic: slug },
+		props: { topic },
+	}));
+}
+
+const { topic } = Astro.props as { topic: string };
+const entries = allEntries
+	.filter((entry) => 'topic' in entry.data && entry.data.topic === topic)
+	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${topic} - ${SITE_TITLE}`} description={`Posts in ${topic}`} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="topic-header">
+				<h1>{topic}</h1>
+			</header>
+			<section class="timeline" aria-label={`${topic} timeline`}>
+				{entries.map((entry) => (
+					<div id={entry.id} class:list={['timeline-item', entry.data.type, entry.data.type === 'sticker' && entry.data.side]}>
+						{entry.data.type === 'sticker' && (
+							<a class="topic-sticker" href={entry.data.url} aria-label={entry.data.title} style={`--tilt: ${entry.data.tilt}deg;`}>
+								<span class="sticker-shape" style={`--sticker-color: var(--card-${entry.data.color});`}>
+									<Icon name={`tabler:${entry.data.icon}`} width="64" height="64" aria-hidden="true" />
+								</span>
+								<strong>{entry.data.title}</strong>
+								<span class="card-date"><FormattedDate date={entry.data.pubDate} /></span>
+							</a>
+						)}
+						{entry.data.type !== 'sticker' && (
+							<article class="entry-card">
+								<div class="entry-date"><FormattedDate date={entry.data.pubDate} /></div>
+								<h2>{entry.data.title}</h2>
+								{entry.data.type === 'note' && <p>{entry.body}</p>}
+								{entry.data.type === 'post' && (
+									<>
+										<p class="post-description">{entry.data.description}</p>
+										<a class="read-more" href={`/notes/${entry.id}/`}>read more</a>
+									</>
+								)}
+							</article>
+						)}
+					</div>
+				))}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	main {
+		width: 100%;
+		flex-grow: 1;
+		padding: 3rem 0;
+	}
+
+	.topic-header,
+	.timeline {
+		width: min(760px, calc(100% - 2rem));
+		margin: 0 auto;
+	}
+
+	.topic-header {
+		margin-bottom: 2rem;
+	}
+
+	.timeline {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		position: relative;
+	}
+
+	.timeline::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 1rem;
+		width: 3px;
+		background: color-mix(in srgb, var(--secondary) 45%, transparent);
+	}
+
+	.timeline-item {
+		position: relative;
+		padding-left: 3rem;
+		margin-bottom: 2rem;
+		scroll-margin-top: 2rem;
+	}
+
+	.timeline-item.sticker {
+		margin-bottom: 0;
+	}
+
+	.timeline-item::before {
+		content: "";
+		position: absolute;
+		top: 1.1rem;
+		left: calc(1rem + 1.5px);
+		width: 0.9rem;
+		aspect-ratio: 1;
+		border-radius: 999px;
+		background: var(--secondary);
+		transform: translateX(-50%);
+	}
+
+	.entry-card {
+		padding: 1.3rem;
+		background: color-mix(in srgb, white 75%, var(--background));
+		border: 2px solid var(--accent-secondary);
+		border-radius: 4px;
+		filter: var(--drop-shadow);
+	}
+
+	.timeline-item.post .entry-card {
+		border-color: color-mix(in srgb, var(--accent) 45%, white);
+	}
+
+	.entry-date,
+	.card-date {
+		color: var(--secondary);
+		font-size: 0.9rem;
+	}
+
+	.post-description {
+		margin-bottom: 0.75rem;
+	}
+
+	.read-more {
+		display: inline-block;
+		margin-top: 0.5rem;
+		padding: 0.35rem 0.65rem;
+		border: 2px solid var(--accent);
+		border-radius: 4px;
+		color: var(--secondary);
+		font-size: 1.1rem;
+		text-decoration: none;
+	}
+
+	.timeline-item.sticker {
+		height: 0;
+		padding-left: 0;
+	}
+
+	.timeline-item.sticker::before {
+		display: none;
+	}
+
+	.topic-sticker {
+		position: absolute;
+		top: -3.5rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.45rem;
+		width: 10rem;
+		color: var(--primary);
+		text-align: center;
+		text-decoration: none;
+		transform: rotate(var(--tilt));
+		transition: scale 0.2s ease, transform 0.2s ease;
+	}
+
+	.topic-sticker:hover {
+		scale: 1.025;
+		transform: rotate(0deg);
+	}
+
+	.timeline-item.left .topic-sticker {
+		right: calc(100% + 5rem);
+	}
+
+	.timeline-item.right .topic-sticker {
+		left: calc(100% + 5rem);
+	}
+
+	.sticker-shape {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 7rem;
+		aspect-ratio: 1;
+		background: var(--sticker-color);
+		border: 7px solid color-mix(in srgb, white 80%, var(--sticker-color));
+		border-radius: 34% 66% 58% 42% / 45% 38% 62% 55%;
+		filter: var(--drop-shadow);
+	}
+
+	@media (max-width: 1120px) {
+		.timeline-item.sticker {
+			height: auto;
+			padding-left: 3rem;
+			margin-bottom: 2rem;
+		}
+
+		.topic-sticker {
+			position: static;
+			align-items: flex-start;
+			width: auto;
+			text-align: left;
+		}
+
+		.topic-sticker .sticker-shape {
+			width: 5rem;
+		}
+	}
+</style>

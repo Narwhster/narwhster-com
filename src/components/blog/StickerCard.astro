@@ -1,0 +1,65 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../FormattedDate.astro';
+import { topicHref } from '../../lib/topics';
+
+type Props = CollectionEntry<'notes'>['data'] & { type: 'sticker' } & { id: string };
+
+const { id, title, icon, pubDate, topic, color, tilt } = Astro.props;
+---
+
+<a class="sticker-card" href={topicHref(topic, id)} aria-label={title} style={`--sticker-color: var(--card-${color}); --tilt: ${tilt}deg;`}>
+	<div class="sticker-shape">
+		<Icon name={`tabler:${icon}`} width="108" height="108" aria-hidden="true" />
+	</div>
+	<strong>{title}</strong>
+	<span class="card-date"><FormattedDate date={pubDate} /></span>
+</a>
+
+<style>
+	.sticker-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.7rem;
+		min-height: 20vh;
+		padding: 2rem;
+		color: var(--primary);
+		text-align: center;
+		text-decoration: none;
+		transition: scale 0.2s ease, transform 0.2s ease;
+		transform: rotate(var(--tilt));
+	}
+
+	.sticker-card:hover {
+		scale: 1.025;
+		transform: rotate(0deg);
+	}
+
+	.sticker-shape {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: min(12.75rem, 100%);
+		aspect-ratio: 1;
+		background: var(--sticker-color);
+		border: 10px solid color-mix(in srgb, white 80%, var(--sticker-color));
+		border-radius: 34% 66% 58% 42% / 45% 38% 62% 55%;
+		filter: var(--drop-shadow);
+		transition: filter 0.2s ease;
+	}
+
+	.sticker-card:hover .sticker-shape {
+		filter: var(--drop-shadow-lg);
+	}
+
+	strong {
+		font-size: 1.2rem;
+	}
+
+	.card-date {
+		display: block;
+	}
+</style>

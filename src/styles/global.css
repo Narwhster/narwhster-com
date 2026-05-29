@@ -2,7 +2,16 @@
   --background: oklch(92.997% 0.04183 211.602);
   --primary: oklch(22.497% 0.14604 265.837);
   --secondary: oklch(54.641% 0.13139 242.706);
-  --accent: oklch(71.141% 0.12868 219.01);
+  --accent: oklch(80.427% 0.146 219.548);
+  --accent-secondary: oklch(90.177% 0.18684 99.036);
+
+  --card-red: oklch(72% 0.16 25);
+  --card-orange: oklch(76% 0.17 58);
+  --card-yellow: var(--accent-secondary);
+  --card-green: oklch(74% 0.16 142);
+  --card-blue: var(--accent);
+  --card-indigo: oklch(68% 0.16 275);
+  --card-violet: oklch(70% 0.16 315);
 
   --background-gradient: linear-gradient(
     color-mix(in srgb, var(--background), white 70%),
@@ -35,7 +44,7 @@
     linear-gradient(90deg, var(--blueprint-line-major) 1px, transparent 1px),
     linear-gradient(var(--blueprint-line-major) 1px, transparent 1px);
 
-  --shadow-color: color-mix(in srgb, var(--primary) 75%, transparent);
+  --shadow-color: color-mix(in srgb, var(--primary) 30%, transparent);
 
   --box-shadow:
     0 2px 6px rgba(var(--background), 25%),
@@ -76,6 +85,10 @@
     code {
       background-color: color-mix(in srgb, var(--primary) 25%, transparent);
     }
+
+    --shadow-color: color-mix(in srgb, var(--primary) 75%, transparent);
+    --drop-shadow: drop-shadow(5px 5px 5px var(--shadow-color));
+    --drop-shadow-lg: drop-shadow(10px 10px 10px var(--shadow-color));
   }
 }
 
@@ -122,6 +135,12 @@ a {
 }
 a:hover {
   color: var(--secondary);
+}
+.card-date {
+  color: var(--secondary);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
 }
 p {
   margin-bottom: 1em;

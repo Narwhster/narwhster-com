@@ -5,10 +5,11 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { topicHref } from '../lib/topics';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'notes'>['data'] & { type: 'post' };
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, topic } = Astro.props;
 ---
 
 <html lang="en">
@@ -23,11 +24,26 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			.hero-image {
 				width: 100%;
 			}
+			.hero-content {
+				width: 1020px;
+				max-width: 100%;
+				margin: 0 auto;
+			}
 			.hero-image img {
 				display: block;
-				margin: 0 auto;
 				border-radius: 12px;
 				box-shadow: var(--box-shadow);
+			}
+			.post-meta {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				align-items: start;
+				gap: 1rem;
+				margin-top: 0.85rem;
+			}
+			.post-title {
+				margin-top: 1rem;
+				text-align: center;
 			}
 			.prose {
 				width: 720px;
@@ -43,14 +59,20 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				line-height: 1;
 			}
 			.title h1 {
-				margin: 0 0 0.5em 0;
+				margin: 0;
 			}
 			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--background));
+				color: var(--secondary);
+				font-size: 1.1rem;
+				text-align: right;
 			}
 			.last-updated-on {
 				font-style: italic;
+			}
+			.topic-link {
+				display: inline-block;
+				color: var(--secondary);
+				text-decoration: underline;
 			}
 		</style>
 	</head>
@@ -60,23 +82,29 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<main>
 			<article>
 				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+					<div class="hero-content">
+						{heroImage && (
+							<Image width={1020} height={510} src={heroImage} alt="" />
+						)}
+						<div class="post-meta">
+							<div>{topic && <a class="topic-link" href={topicHref(topic)}>← view topic</a>}</div>
+							<div class="date">
+								<FormattedDate date={pubDate} />
+								{
+									updatedDate && (
+										<div class="last-updated-on">
+											Last updated on <FormattedDate date={updatedDate} />
+										</div>
+									)
+								}
+							</div>
+						</div>
+						<div class="title post-title">
+							<h1>{title}</h1>
+						</div>
+					</div>
 				</div>
 				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{
-								updatedDate && (
-									<div class="last-updated-on">
-										Last updated on <FormattedDate date={updatedDate} />
-									</div>
-								)
-							}
-						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
 					<slot />
 				</div>
 			</article>
