@@ -50,7 +50,6 @@ const notes = defineCollection({
         z.object({
           title: z.string(),
           pubDate: z.coerce.date(),
-          updatedDate: z.coerce.date().optional(),
           tilt: z.number().default(0),
         }),
       ),

@@ -9,7 +9,7 @@ import { topicHref } from '../lib/topics';
 
 type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { topic?: string };
 
-const { title, description, pubDate, updatedDate, heroImage, topic } = Astro.props;
+const { title, description, pubDate, heroImage, topic } = Astro.props;
 ---
 
 <html lang="en">
@@ -90,13 +90,6 @@ const { title, description, pubDate, updatedDate, heroImage, topic } = Astro.pro
 							<div>{topic && <a class="topic-link" href={topicHref(topic)}>← view topic</a>}</div>
 							<div class="date">
 								<FormattedDate date={pubDate} />
-								{
-									updatedDate && (
-										<div class="last-updated-on">
-											Last updated on <FormattedDate date={updatedDate} />
-										</div>
-									)
-								}
 							</div>
 						</div>
 						<div class="title post-title">

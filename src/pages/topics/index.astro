@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Search from '../../components/blog/Search.astro';
+import { topicFromId } from '../../lib/topics';
+import TopicCard from '../../components/blog/TopicCard.astro';
+
+const topics = (await getCollection('notes')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+)
+.map((post) => ({
+	name: topicFromId(post.id),
+    pubDate: post.data.pubDate,
+}))
+.reduce((topics, topic) => {
+    if (topic.name === undefined) return topics;
+    if (!topics.some((t) => t.name === topic.name)) {
+        topics.push(topic as { name: string; pubDate: Date });
+    }
+    return topics;
+}, [] as { name: string; pubDate: Date }[]);
+---
+
+<style>
+	main {
+		width: 100%;
+		flex-grow: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	#search-container {
+		width: 100%;
+		max-width: 1280px;
+		margin: 0 auto;
+	}
+
+	#topic-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr 1fr;
+		gap: 2rem;
+		width: 100%;
+		max-width: 1280px;
+		margin: 0 auto;
+	}
+
+	#topic-grid > * {
+		width: 100%;
+	}
+
+	@media (max-width: 720px) {
+		main {
+			padding-top: 2rem;
+		}
+
+		#topic-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div id="search-container">
+				<Search />
+			</div>
+			<div id="topic-grid" data-pagefind-ignore>
+				{topics.map((topic) => (
+					<TopicCard name={topic.name} pubDate={topic.pubDate} />
+				))}
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>

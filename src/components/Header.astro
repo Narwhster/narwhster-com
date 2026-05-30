@@ -8,6 +8,13 @@ import HeaderLink from './HeaderLink.astro';
 		<div class="internal-links">
 			<HeaderLink href="/">home</HeaderLink>
 			<HeaderLink href="/notes">notes</HeaderLink>
+			<HeaderLink href="/topics">topics</HeaderLink>
+		</div>
+		<div class="feed-links">
+			<a class="rss-link" href="/rss.xml" type="application/rss+xml" aria-label="RSS feed" title="RSS feed">
+				<Icon name="tabler:file-rss" width="32" height="32" aria-hidden="true" />
+				<span class="sr-only">RSS feed</span>
+			</a>
 		</div>
 	</nav>
 </header>
@@ -42,17 +49,23 @@ import HeaderLink from './HeaderLink.astro';
 		text-decoration: none;
 		border-bottom-color: var(--secondary);
 	}
-	.toggle-sound {
+	.feed-links {
+		display: flex;
+		align-items: center;
+	}
+	nav a.rss-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		background: none;
-		border: none;
+		border-bottom: none;
 		color: var(--primary);
 		cursor: pointer;
 		padding: 0.2em 0.5em;
 		font-size: 1.2em;
-		/* scale and turn slightly on hover */
 		transition: all 0.2s ease-in-out;
 	}
-	.toggle-sound:hover {
+	nav a.rss-link:hover {
 		transform: scale(1.1) rotate(10deg);
 		transition: all 0.2s ease-in-out;
 	}
