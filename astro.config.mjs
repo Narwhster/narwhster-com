@@ -17,4 +17,8 @@ export default defineConfig({
       fallbacks: ["sans-serif"],
     },
   ],
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
 });

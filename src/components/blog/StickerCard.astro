@@ -13,7 +13,10 @@ const { id, title, icon, pubDate, topic, color, tilt } = Astro.props;
 	<div class="sticker-shape">
 		<Icon name={`tabler:${icon}`} width="108" height="108" aria-hidden="true" />
 	</div>
-	<strong>{title}</strong>
+	<span class="title-group">
+		<strong>{title}</strong>
+		<span class="topic">{topic}</span>
+	</span>
 	<span class="card-date"><FormattedDate date={pubDate} /></span>
 </a>
 
@@ -55,8 +58,25 @@ const { id, title, icon, pubDate, topic, color, tilt } = Astro.props;
 		filter: var(--drop-shadow-lg);
 	}
 
+	.title-group {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
+	}
+
 	strong {
 		font-size: 1.2rem;
+	}
+
+	.topic {
+		display: block;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1.2;
+		text-transform: uppercase;
+		color: var(--secondary);
 	}
 
 	.card-date {

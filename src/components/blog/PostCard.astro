@@ -5,7 +5,7 @@ import FormattedDate from '../FormattedDate.astro';
 
 type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { id: string };
 
-const { id, title, description, pubDate, heroImage, tilt } = Astro.props;
+const { id, title, pubDate, heroImage, tilt, topic } = Astro.props;
 ---
 
 <a class="post-card" href={`/notes/${id}/`} style={`--tilt: ${tilt}deg;`}>
@@ -14,15 +14,18 @@ const { id, title, description, pubDate, heroImage, tilt } = Astro.props;
 		{!heroImage && <div class="placeholder" aria-hidden="true" />}
 	</div>
 	<div class="caption">
-		<h2>{title}</h2>
-		<p>{description}</p>
+		<div class="title-group">
+			<h2>{title}</h2>
+			{topic && <span class="topic">{topic}</span>}
+		</div>
 		<span class="card-date"><FormattedDate date={pubDate} /></span>
 	</div>
 </a>
 
 <style>
 	.post-card {
-		display: block;
+		display: flex;
+		flex-direction: column;
 		width: 62%;
 		margin: 0 auto;
 		padding: 0.75rem 0.75rem 1.25rem;
@@ -62,19 +65,35 @@ const { id, title, description, pubDate, heroImage, tilt } = Astro.props;
 	}
 
 	.caption {
+		display: flex;
+		flex: 1;
+		min-height: 7.25rem;
+		flex-direction: column;
+		justify-content: space-between;
 		padding: 1rem 0.25rem 0;
 		text-align: center;
 	}
 
-	h2 {
-		font-size: 1.35rem;
-		margin-bottom: 0.35rem;
+	.title-group {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
 	}
 
-	p {
-		margin: 0 0 0.75rem;
-		font-size: 0.95rem;
-		line-height: 1.4;
+	h2 {
+		font-size: 1.35rem;
+		margin-bottom: 0;
+	}
+
+	.topic {
+		display: block;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1.2;
+		text-transform: uppercase;
+		color: var(--secondary);
 	}
 
 	.card-date {
