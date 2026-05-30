@@ -13,11 +13,9 @@ const notes = defineCollection({
           type: z.literal("post"),
           description: z.string(),
           heroImage: z.optional(image()),
-          topic: z.string().optional(),
         }),
         z.object({
           type: z.literal("note"),
-          topic: z.string(),
           color: z
             .enum([
               "red",
@@ -34,7 +32,6 @@ const notes = defineCollection({
           type: z.literal("sticker"),
           url: z.string(),
           icon: z.string(),
-          topic: z.string(),
           side: z.enum(["left", "right"]).default("right"),
           color: z
             .enum([

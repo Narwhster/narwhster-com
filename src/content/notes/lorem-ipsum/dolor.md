@@ -2,7 +2,6 @@
 type: "note"
 title: "Dolor"
 pubDate: "2026-05-28"
-topic: "Lorem ipsum"
 tilt: -1
 color: "green"
 ---

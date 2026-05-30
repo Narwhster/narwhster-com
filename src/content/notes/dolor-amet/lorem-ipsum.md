@@ -3,8 +3,7 @@ type: "post"
 title: "Lorem Ipsum Dolor"
 description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
 pubDate: "2026-05-20"
-topic: "Lorem ipsum"
-heroImage: "../../assets/blog-placeholder-1.jpg"
+heroImage: "../../../assets/blog-placeholder-1.jpg"
 tilt: -2
 ---
 

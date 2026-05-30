@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../FormattedDate.astro';
 
-type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { id: string };
+type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { id: string; topic?: string };
 
 const { id, title, pubDate, heroImage, tilt, topic } = Astro.props;
 ---

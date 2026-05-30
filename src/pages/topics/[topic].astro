@@ -6,29 +6,35 @@ import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_TITLE } from '../../consts';
-import { topicSlug } from '../../lib/topics';
+import { requireTopic, topicFromId } from '../../lib/topics';
 
 const allEntries = await getCollection('notes');
 
 export async function getStaticPaths() {
 	const entries = await getCollection('notes');
-	const topicMap = new Map<string, string>();
+	const topics = new Set<string>();
 
 	for (const entry of entries) {
-		if ('topic' in entry.data && entry.data.topic) {
-			topicMap.set(topicSlug(entry.data.topic), entry.data.topic);
+		if (entry.data.type === 'note' || entry.data.type === 'sticker') {
+			topics.add(requireTopic(entry));
+			continue;
+		}
+
+		const topic = topicFromId(entry.id);
+		if (topic) {
+			topics.add(topic);
 		}
 	}
 
-	return [...topicMap].map(([slug, topic]) => ({
-		params: { topic: slug },
+	return [...topics].map((topic) => ({
+		params: { topic },
 		props: { topic },
 	}));
 }
 
 const { topic } = Astro.props as { topic: string };
 const entries = allEntries
-	.filter((entry) => 'topic' in entry.data && entry.data.topic === topic)
+	.filter((entry) => topicFromId(entry.id) === topic)
 	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
 ---
 

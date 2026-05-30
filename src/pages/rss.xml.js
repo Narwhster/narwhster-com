@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { topicHref } from "../lib/topics";
+import { requireTopic, topicHref } from "../lib/topics";
 
 export async function GET(context) {
   const posts = await getCollection("notes");
@@ -16,7 +16,7 @@ export async function GET(context) {
       link:
         post.data.type === "post"
           ? `/notes/${post.id}/`
-          : topicHref(post.data.topic, post.id),
+          : topicHref(requireTopic(post), post.id),
     })),
   });
 }

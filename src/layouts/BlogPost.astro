@@ -7,7 +7,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { topicHref } from '../lib/topics';
 
-type Props = CollectionEntry<'notes'>['data'] & { type: 'post' };
+type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { topic?: string };
 
 const { title, description, pubDate, updatedDate, heroImage, topic } = Astro.props;
 ---

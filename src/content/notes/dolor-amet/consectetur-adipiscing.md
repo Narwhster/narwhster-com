@@ -3,8 +3,7 @@ type: "post"
 title: "Consectetur Adipiscing"
 description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
 pubDate: "2026-05-24"
-topic: "Lorem ipsum"
-heroImage: "../../assets/blog-placeholder-2.jpg"
+heroImage: "../../../assets/blog-placeholder-2.jpg"
 tilt: 2
 ---
 

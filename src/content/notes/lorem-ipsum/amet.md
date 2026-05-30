@@ -2,7 +2,6 @@
 type: "note"
 title: "Amet"
 pubDate: "2026-05-25"
-topic: "Lorem ipsum"
 tilt: 3
 color: "blue"
 ---

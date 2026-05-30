@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../FormattedDate.astro';
 import { topicHref } from '../../lib/topics';
 
-type Props = CollectionEntry<'notes'>['data'] & { type: 'note' } & { id: string; };
+type Props = CollectionEntry<'notes'>['data'] & { type: 'note' } & { id: string; topic: string };
 
 const { id, title, color, pubDate, tilt, topic } = Astro.props;
 ---
