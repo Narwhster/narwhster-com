@@ -1,0 +1,33 @@
+---
+import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
+---
+
+<div class="notes-search" data-pagefind-ignore>
+	<PagefindConfig />
+	<pagefind-searchbox placeholder="Search notes..." max-results="6" hide-shortcut show-keyboard-hints="false"></pagefind-searchbox>
+</div>
+
+<style>
+	.notes-search {
+		--pf-text: var(--primary);
+		--pf-text-secondary: var(--secondary);
+		--pf-text-muted: color-mix(in srgb, var(--secondary), transparent 20%);
+		--pf-background: color-mix(in srgb, white 82%, var(--background));
+		--pf-border: var(--accent);
+		--pf-border-focus: var(--accent);
+		--pf-hover: color-mix(in srgb, var(--accent) 22%, white);
+		--pf-mark: var(--primary);
+		--pf-outline-focus: transparent;
+		--pf-font: var(--font-geom), monospace;
+		--pf-input-height: 3rem;
+		--pf-input-font-size: 1rem;
+		--pf-result-title-font-size: 1rem;
+		--pf-result-excerpt-font-size: 0.9rem;
+		--pf-border-radius: 4px;
+		--pf-searchbox-max-width: 100%;
+		--pf-searchbox-dropdown-max-height: min(24rem, 70vh);
+		--pf-shadow-sm: 0 5px 12px var(--shadow-color);
+		--pf-shadow-md: 0 8px 18px var(--shadow-color);
+		--pf-shadow-lg: 0 12px 28px var(--shadow-color);
+	}
+</style>

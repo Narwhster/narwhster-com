@@ -6,6 +6,7 @@ import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import NoteCard from '../../components/blog/NoteCard.astro';
 import PostCard from '../../components/blog/PostCard.astro';
+import Search from '../../components/blog/Search.astro';
 import StickerCard from '../../components/blog/StickerCard.astro';
 
 const posts = (await getCollection('notes')).sort(
@@ -17,10 +18,18 @@ const posts = (await getCollection('notes')).sort(
 	main {
 		width: 100%;
 		flex-grow: 1;
-		padding: 3rem 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
 	}
 
-	section {
+	#search-container {
+		width: 100%;
+		max-width: 1280px;
+		margin: 0 auto;
+	}
+
+	#notes-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr 1fr;
 		gap: 2rem;
@@ -29,12 +38,16 @@ const posts = (await getCollection('notes')).sort(
 		margin: 0 auto;
 	}
 
-	section > * {
+	#notes-grid > * {
 		width: 100%;
 	}
 
 	@media (max-width: 720px) {
-		section {
+		main {
+			padding-top: 2rem;
+		}
+
+		#notes-grid {
 			grid-template-columns: 1fr;
 		}
 	}
@@ -48,7 +61,10 @@ const posts = (await getCollection('notes')).sort(
 	<body>
 		<Header />
 		<main>
-			<section>
+			<div id="search-container">
+				<Search />
+			</div>
+			<div id="notes-grid" data-pagefind-ignore>
 				{posts.map((post) => (
 					<>
 						{post.data.type === 'post' && (
@@ -62,7 +78,7 @@ const posts = (await getCollection('notes')).sort(
 						)}
 					</>
 				))}
-			</section>
+			</div>
 		</main>
 		<Footer />
 	</body>
