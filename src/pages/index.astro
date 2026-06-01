@@ -4,6 +4,16 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import HeroImage from "../assets/hero.min.svg";
+import { getCollection } from 'astro:content';
+
+const stickers = (await getCollection('stickers'))
+	.sort((a, b) => a.id.localeCompare(b.id))
+	.map((sticker) => ({
+		id: sticker.id,
+		name: sticker.data.name,
+		weight: sticker.data.weight,
+		svg: sticker.data.svg.src,
+	}));
 ---
 
 <!doctype html>
@@ -14,15 +24,151 @@ import HeroImage from "../assets/hero.min.svg";
 	<body>
 		<Header />
 		<main>
-			<div id="hero-container" class="blueprint">
-				<div id="hero">
+			<div id="hero-container" class="blueprint" data-stickers={JSON.stringify(stickers)}>
+				<button id="hero" type="button" aria-label="Spawn a sticker">
 					<HeroImage class="sticker" />
-				</div>
+				</button>
 			</div>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<script>
+	type Sticker = {
+		id: string;
+		name: string;
+		weight: number;
+		svg: string;
+	};
+
+	type Rect = {
+		left: number;
+		top: number;
+		right: number;
+		bottom: number;
+	};
+
+	const STORAGE_KEY = 'narwhster:stickers';
+	const STICKER_UNLOCK_EVENT = 'narwhster:sticker-unlocked';
+
+	const blueprint = document.getElementById('hero-container');
+	const hero = document.getElementById('hero');
+	const stickers: Sticker[] = JSON.parse(blueprint?.dataset.stickers ?? '[]');
+
+	const STICKER_SIZE_PX = hero!.clientHeight * 0.5;
+	
+	const rects = getSpawnRects(STICKER_SIZE_PX);
+
+	function unlockSticker(id: string): void {
+		const stickers = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+		const newStickers = new Set([...stickers, id]);
+		localStorage.setItem(STORAGE_KEY, JSON.stringify([...newStickers].sort()));
+
+		if (stickers.length !== newStickers.size) {
+			window.dispatchEvent(new CustomEvent(STICKER_UNLOCK_EVENT, { detail: { id } }));
+		}
+	}
+
+	function pickWeightedSticker(items: Sticker[]): Sticker | undefined {
+		const totalWeight = items.reduce((sum, sticker) => sum + sticker.weight, 0);
+		let target = Math.random() * totalWeight;
+
+		for (const sticker of items) {
+			target -= sticker.weight;
+			if (target <= 0) return sticker;
+		}
+
+		return items.at(-1);
+	}
+
+	function getSpawnRects(stickerSize: number): Rect[] {
+		if (!blueprint || !hero) return [];
+
+		const containerRect = blueprint.getBoundingClientRect();
+		const heroRect = hero.getBoundingClientRect();
+
+		const width = blueprint.clientWidth;
+		const height = blueprint.clientHeight;
+
+		const heroLocal = {
+			left: heroRect.left - containerRect.left,
+			top: heroRect.top - containerRect.top,
+			right: heroRect.right - containerRect.left,
+			bottom: heroRect.bottom - containerRect.top,
+		};
+
+		return [
+			// North
+			{
+				left: 0,
+				top: 0,
+				right: width - stickerSize,
+				bottom: heroLocal.top,
+			},
+			// East
+			{
+				left: heroLocal.right,
+				top: 0,
+				right: width - stickerSize,
+				bottom: height - stickerSize,
+			},
+			// South
+			{
+				left: 0,
+				top: heroLocal.bottom,
+				right: width - stickerSize,
+				bottom: height - stickerSize,
+			},
+			// West
+			{
+				left: 0,
+				top: 0,
+				right: heroLocal.left,
+				bottom: height - stickerSize,
+			},
+		];
+	}
+
+	function nextStickerPosition(rects: Rect[]): { x: number; y: number } {
+		const chosenRect = rects[(Math.random() * rects.length) | 0];
+
+		const x = Math.random() * (chosenRect.right - chosenRect.left) + chosenRect.left;
+		const y = Math.random() * (chosenRect.bottom - chosenRect.top) + chosenRect.top;
+
+		return { x, y };
+	}
+
+	function spawnSticker(sticker: Sticker): void {
+		if (!blueprint || !hero) return;
+
+		const image = document.createElement('img');
+
+		image.className = 'spawned-hero-sticker';
+		image.src = sticker.svg;
+		image.alt = '';
+		image.decoding = 'async';
+		image.loading = 'eager';
+		image.setAttribute('aria-hidden', 'true');
+		image.style.width = `${STICKER_SIZE_PX}px`;
+		image.style.setProperty('--tilt', `${Math.random() * 28 - 14}deg`);
+
+		const position = nextStickerPosition(rects);
+
+		image.style.left = `${position.x}px`;
+		image.style.top = `${position.y}px`;
+
+		blueprint.append(image);
+	}
+
+	hero?.addEventListener('click', () => {
+		const sticker = pickWeightedSticker(stickers);
+		if (!sticker) return;
+
+		spawnSticker(sticker);
+		unlockSticker(sticker.id);
+	});
+</script>
 
 <style>
 	main {
@@ -33,21 +179,30 @@ import HeroImage from "../assets/hero.min.svg";
 		align-items: center;
 		justify-content: center;
 	}
+
 	#hero-container {
-		width: 100%; 
-		flex-grow: 1; 
-		display: flex; 
-		flex-direction: column; 
-		align-items: center; 
+		width: 100%;
+		flex-grow: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		justify-content: center;
+		position: relative;
+		overflow: hidden;
 	}
+
 	#hero {
 		position: relative;
 		width: 60%;
 		margin: 1em;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		cursor: pointer;
 		transition: all 0.2s ease-out;
 		-webkit-user-select: none;
-        user-select: none;
+		user-select: none;
+		z-index: 2;
 	}
 
 	#hero:hover {
@@ -63,7 +218,7 @@ import HeroImage from "../assets/hero.min.svg";
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
-		
+
 		background: linear-gradient(
 			120deg,
 			rgba(255, 255, 255, 0) 20%,
@@ -78,9 +233,18 @@ import HeroImage from "../assets/hero.min.svg";
 		mask: url('../assets/hero.svg') center / contain no-repeat;
 	}
 
+	#hero:focus {
+		outline: none;
+	}
+
 	@keyframes shineSweep {
-		from { background-position: 200% 0; }
-		to   { background-position: 0% 0; }
+		from {
+			background-position: 200% 0;
+		}
+
+		to {
+			background-position: 0% 0;
+		}
 	}
 
 	@media (max-width: 720px) {
@@ -88,12 +252,43 @@ import HeroImage from "../assets/hero.min.svg";
 			width: 100%;
 		}
 	}
+
 	.sticker {
-  		filter: var(--drop-shadow);
+		filter: var(--drop-shadow);
 		transition: all 0.2s ease-out;
 	}
 
 	.sticker:hover {
-		filter: var(--drop-shadow-lg)
+		filter: var(--drop-shadow-lg);
+	}
+
+	:global(.spawned-hero-sticker) {
+		position: absolute;
+		box-sizing: border-box;
+		z-index: 1;
+		display: block;
+		aspect-ratio: 1;
+		height: auto;
+		object-fit: contain;
+		pointer-events: none;
+		filter: var(--drop-shadow);
+		transform: rotate(var(--tilt)) scale(0.5);
+		opacity: 0;
+		animation: stickerSpawn 0.34s cubic-bezier(0.2, 1.4, 0.34, 1) forwards;
+	}
+
+	@keyframes stickerSpawn {
+		to {
+			transform: rotate(var(--tilt)) scale(1);
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.spawned-hero-sticker) {
+			animation: none;
+			opacity: 1;
+			transform: rotate(var(--tilt));
+		}
 	}
 </style>

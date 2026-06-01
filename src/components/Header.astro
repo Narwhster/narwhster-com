@@ -12,7 +12,7 @@ import StickerBook from './stickers/StickerBook.astro';
 			<HeaderLink href="/topics">topics</HeaderLink>
 		</div>
 		<div class="feed-links">
-			<a class="icon-link album-link" href="#sticker-book" aria-label="Sticker book" title="Sticker book">
+			<a class="icon-link album-link" href="#sticker-book" aria-label="Sticker book" title="Sticker book" data-sticker-book-trigger>
 				<Icon name="tabler:album" width="32" height="32" aria-hidden="true" />
 				<span class="sr-only">Sticker book</span>
 			</a>
@@ -65,6 +65,7 @@ import StickerBook from './stickers/StickerBook.astro';
 		justify-content: center;
 		background: none;
 		border-bottom: none;
+		border-radius: 4px;
 		color: var(--primary);
 		cursor: pointer;
 		padding: 0.2em 0.5em;
@@ -74,6 +75,34 @@ import StickerBook from './stickers/StickerBook.astro';
 	nav a.icon-link:hover {
 		transform: scale(1.1) rotate(10deg);
 		transition: all 0.2s ease-in-out;
+	}
+	nav a.album-link.is-celebrating {
+		transition: none;
+		animation: sticker-book-button-shake 0.72s ease-in-out;
+		color: var(--accent-secondary);
+	}
+	@keyframes sticker-book-button-shake {
+		0%,
+		100% {
+			transform: translateX(0) rotate(0deg) scale(1);
+		}
+		18% {
+			transform: translateX(-2px) rotate(-10deg) scale(2);
+		}
+		36% {
+			transform: translateX(2px) rotate(10deg) scale(2);
+		}
+		54% {
+			transform: translateX(-1px) rotate(-6deg) scale(2);
+		}
+		72% {
+			transform: translateX(1px) rotate(6deg) scale(2);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		nav a.album-link.is-celebrating {
+			animation: none;
+		}
 	}
 	@media (max-width: 720px) {
 		nav {

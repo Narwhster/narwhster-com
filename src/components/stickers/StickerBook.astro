@@ -41,7 +41,10 @@ const stickers = (await getCollection('stickers'))
 
 <script>
 	const STORAGE_KEY = 'narwhster:stickers';
+	const STICKER_UNLOCK_EVENT = 'narwhster:sticker-unlocked';
 	const stickerBook = document.getElementById('sticker-book');
+	const stickerBookTrigger = document.querySelector<HTMLElement>('[data-sticker-book-trigger]');
+	let stickerBookCueTimeout: number | undefined;
 
 	function unlockedStickerIds(value = localStorage.getItem(STORAGE_KEY)): Set<string> {
 		try {
@@ -69,6 +72,21 @@ const stickers = (await getCollection('stickers'))
 		}
 
 		return diff;
+	}
+
+	function cueStickerBookTrigger(): void {
+		if (!stickerBookTrigger) return;
+
+		if (stickerBookCueTimeout) {
+			window.clearTimeout(stickerBookCueTimeout);
+		}
+
+		stickerBookTrigger.classList.remove('is-celebrating');
+		stickerBookTrigger.classList.add('is-celebrating');
+
+		stickerBookCueTimeout = window.setTimeout(() => {
+			stickerBookTrigger.classList.remove('is-celebrating');
+		}, 1000);
 	}
 
 	function stickerSlots(): NodeListOf<HTMLElement> {
@@ -163,10 +181,36 @@ const stickers = (await getCollection('stickers'))
 		}
 
 		updateStickerCounter(newUnlocked.size, stickerSlots().length);
+		cueStickerBookTrigger();
+	}
+
+	function renderUnlockedStickerEvent(event: Event): void {
+		if (!stickerBook) return;
+
+		const id = event instanceof CustomEvent && typeof event.detail?.id === 'string'
+			? event.detail.id
+			: undefined;
+		const unlocked = unlockedStickerIds();
+
+		if (id) {
+			const slot = stickerBook.querySelector<HTMLElement>(
+				`[data-sticker-id="${CSS.escape(id)}"]`,
+			);
+
+			if (slot) {
+				renderStickerSlot(slot, unlocked.has(id));
+				updateStickerCounter(unlocked.size, stickerSlots().length);
+				cueStickerBookTrigger();
+				return;
+			}
+		}
+
+		renderUnlockedStickers();
 	}
 
 	window.addEventListener('pageshow', renderUnlockedStickers);
 	window.addEventListener('storage', renderUpdatedSticker);
+	window.addEventListener(STICKER_UNLOCK_EVENT, renderUnlockedStickerEvent);
 </script>
 
 <style>
