@@ -1,0 +1,314 @@
+---
+import { getCollection } from 'astro:content';
+
+const stickers = (await getCollection('stickers'))
+	.sort((a, b) => a.id.localeCompare(b.id))
+	.map((sticker) => ({
+		id: sticker.id,
+		name: sticker.data.name,
+		svg: sticker.data.svg.src,
+	}));
+---
+
+<aside id="sticker-book" class="sticker-book-modal" aria-label="Sticker book">
+	<a class="sticker-book-backdrop" href="#" aria-label="Close sticker book"></a>
+	<section class="sticker-book-panel" role="dialog" aria-modal="true" aria-labelledby="sticker-book-title">
+		<header class="sticker-book-header">
+			<div>
+				<h2 id="sticker-book-title">Sticker book</h2>
+				<p><span data-sticker-book-count>0 / {stickers.length}</span></p>
+			</div>
+			<a class="sticker-book-close" href="#" aria-label="Close sticker book">&times;</a>
+		</header>
+		<div class="sticker-book-grid">
+			{stickers.map((sticker) => (
+				<figure class="sticker-book-item">
+					<div
+						class="sticker-book-sticker is-locked"
+						data-sticker-id={sticker.id}
+						data-sticker-name={sticker.name}
+						data-sticker-svg={sticker.svg}
+						aria-label="Locked sticker"
+					>
+						<span aria-hidden="true">?</span>
+					</div>
+					<figcaption data-sticker-caption hidden>?</figcaption>
+				</figure>
+			))}
+		</div>
+	</section>
+</aside>
+
+<script>
+	const STORAGE_KEY = 'narwhster:stickers';
+	const stickerBook = document.getElementById('sticker-book');
+
+	function unlockedStickerIds(value = localStorage.getItem(STORAGE_KEY)): Set<string> {
+		try {
+			const parsed: unknown = JSON.parse(value ?? '[]');
+
+			return new Set(
+				Array.isArray(parsed)
+					? parsed.filter((id): id is string => typeof id === 'string')
+					: [],
+			);
+		} catch {
+			return new Set();
+		}
+	}
+
+	function symmetricDifference(a: Set<string>, b: Set<string>): Set<string> {
+		const diff = new Set<string>();
+
+		for (const value of a) {
+			if (!b.has(value)) diff.add(value);
+		}
+
+		for (const value of b) {
+			if (!a.has(value)) diff.add(value);
+		}
+
+		return diff;
+	}
+
+	function stickerSlots(): NodeListOf<HTMLElement> {
+		if (!stickerBook) {
+			return document.querySelectorAll<HTMLElement>(':scope > nothing');
+		}
+
+		return stickerBook.querySelectorAll<HTMLElement>('[data-sticker-id]');
+	}
+
+	function renderStickerSlot(slot: HTMLElement, isUnlocked: boolean): number {
+		const name = slot.getAttribute('data-sticker-name') ?? '';
+		const svg = slot.getAttribute('data-sticker-svg');
+		const caption = slot
+			.closest('.sticker-book-item')
+			?.querySelector<HTMLElement>('[data-sticker-caption]');
+
+		if (isUnlocked && svg) {
+			if (!slot.hasAttribute('data-unlocked')) {
+				const image = document.createElement('img');
+				image.src = svg;
+				image.alt = '';
+				image.decoding = 'async';
+
+				slot.replaceChildren(image);
+				slot.setAttribute('data-unlocked', '');
+			}
+
+			slot.classList.remove('is-locked');
+			slot.setAttribute('aria-label', name);
+
+			if (caption) {
+				caption.textContent = name;
+				caption.hidden = false;
+			}
+
+			return 1;
+		}
+
+		const placeholder = document.createElement('span');
+		placeholder.setAttribute('aria-hidden', 'true');
+		placeholder.textContent = '?';
+
+		slot.replaceChildren(placeholder);
+		slot.removeAttribute('data-unlocked');
+		slot.classList.add('is-locked');
+		slot.setAttribute('aria-label', 'Locked sticker');
+
+		if (caption) {
+			caption.textContent = '';
+			caption.hidden = true;
+		}
+
+		return 0;
+	}
+
+	function updateStickerCounter(unlocked: number, total: number): void {
+		const counter = stickerBook?.querySelector<HTMLElement>('[data-sticker-book-count]');
+		if (counter) counter.textContent = `${unlocked} / ${total}`;
+	}
+
+	function renderUnlockedStickers(): void {
+		if (!stickerBook) return;
+
+		const unlocked = unlockedStickerIds();
+		const slots = stickerSlots();
+		let count = 0;
+
+		for (const slot of slots) {
+			const id = slot.getAttribute('data-sticker-id');
+			count += renderStickerSlot(slot, Boolean(id && unlocked.has(id)));
+		}
+
+		updateStickerCounter(count, slots.length);
+	}
+
+	function renderUpdatedSticker(event: StorageEvent): void {
+		if (!stickerBook || event.key !== STORAGE_KEY) return;
+
+		const oldUnlocked = unlockedStickerIds(event.oldValue);
+		const newUnlocked = unlockedStickerIds(event.newValue);
+		const changedIds = symmetricDifference(oldUnlocked, newUnlocked);
+
+		if (changedIds.size === 0) return;
+
+		for (const id of changedIds) {
+			const slot = stickerBook.querySelector<HTMLElement>(
+				`[data-sticker-id="${CSS.escape(id)}"]`,
+			);
+
+			if (slot) renderStickerSlot(slot, newUnlocked.has(id));
+		}
+
+		updateStickerCounter(newUnlocked.size, stickerSlots().length);
+	}
+
+	window.addEventListener('pageshow', renderUnlockedStickers);
+	window.addEventListener('storage', renderUpdatedSticker);
+</script>
+
+<style>
+	.sticker-book-modal {
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+		position: fixed;
+		inset: 0;
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		transition:
+			opacity 0.18s ease,
+			visibility 0.18s ease;
+	}
+
+	.sticker-book-modal:target {
+		visibility: visible;
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.sticker-book-backdrop {
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--primary) 35%, transparent);
+	}
+
+	.sticker-book-panel {
+		position: relative;
+		box-sizing: border-box;
+		width: min(68rem, 100%);
+		max-height: min(80rem, 70vh);
+		overflow: auto;
+		padding: 2rem;
+		background: color-mix(in srgb, white 88%, var(--background));
+		border-radius: 6px;
+		color: var(--primary);
+		filter: var(--drop-shadow-lg);
+	}
+
+	.sticker-book-header {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.sticker-book-header h2,
+	.sticker-book-header p {
+		margin: 0;
+	}
+
+	.sticker-book-header p {
+		color: var(--secondary);
+		font-size: 0.9rem;
+	}
+
+	.sticker-book-close {
+		display: inline-grid;
+		place-items: center;
+		width: 2rem;
+		aspect-ratio: 1;
+		color: var(--primary);
+		font-size: 1.5rem;
+		text-decoration: none;
+	}
+
+	.sticker-book-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 1.7rem;
+	}
+
+	.sticker-book-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.45rem;
+		min-width: 0;
+		margin: 0;
+		text-align: center;
+	}
+
+	.sticker-book-sticker {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 9.5rem;
+		aspect-ratio: 1;
+		background: var(--accent);
+		border: 10px solid color-mix(in srgb, white 80%, var(--accent));
+		border-radius: 34% 66% 58% 42% / 45% 38% 62% 55%;
+		color: var(--primary);
+		filter: var(--drop-shadow);
+	}
+
+	.sticker-book-sticker.is-locked {
+		background: color-mix(in srgb, var(--primary) 12%, white);
+		border-color: color-mix(in srgb, var(--primary) 8%, white);
+		color: color-mix(in srgb, var(--primary) 50%, white);
+	}
+
+	.sticker-book-sticker:not(.is-locked) {
+		background: transparent;
+		border-color: transparent;
+		border-radius: 0;
+		filter: none;
+	}
+
+	.sticker-book-sticker:not(.is-locked) :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	.sticker-book-sticker span {
+		font-size: 3.2rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.sticker-book-item figcaption {
+		max-width: 100%;
+		color: var(--secondary);
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 720px) {
+		.sticker-book-grid {
+			grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+		}
+
+		.sticker-book-sticker {
+			width: 8.5rem;
+		}
+	}
+</style>

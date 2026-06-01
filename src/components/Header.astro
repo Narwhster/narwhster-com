@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import HeaderLink from './HeaderLink.astro';
+import StickerBook from './stickers/StickerBook.astro';
 ---
 
 <header>
@@ -11,13 +12,18 @@ import HeaderLink from './HeaderLink.astro';
 			<HeaderLink href="/topics">topics</HeaderLink>
 		</div>
 		<div class="feed-links">
-			<a class="rss-link" href="/rss.xml" type="application/rss+xml" aria-label="RSS feed" title="RSS feed">
+			<a class="icon-link album-link" href="#sticker-book" aria-label="Sticker book" title="Sticker book">
+				<Icon name="tabler:album" width="32" height="32" aria-hidden="true" />
+				<span class="sr-only">Sticker book</span>
+			</a>
+			<a class="icon-link rss-link" href="/rss.xml" type="application/rss+xml" aria-label="RSS feed" title="RSS feed">
 				<Icon name="tabler:file-rss" width="32" height="32" aria-hidden="true" />
 				<span class="sr-only">RSS feed</span>
 			</a>
 		</div>
 	</nav>
 </header>
+<StickerBook />
 <style>
 	header {
 		width: 100%;
@@ -53,7 +59,7 @@ import HeaderLink from './HeaderLink.astro';
 		display: flex;
 		align-items: center;
 	}
-	nav a.rss-link {
+	nav a.icon-link {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -65,7 +71,7 @@ import HeaderLink from './HeaderLink.astro';
 		font-size: 1.2em;
 		transition: all 0.2s ease-in-out;
 	}
-	nav a.rss-link:hover {
+	nav a.icon-link:hover {
 		transform: scale(1.1) rotate(10deg);
 		transition: all 0.2s ease-in-out;
 	}
