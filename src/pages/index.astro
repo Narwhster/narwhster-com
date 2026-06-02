@@ -51,14 +51,8 @@ const stickers = (await getCollection('stickers'))
 
 	const STORAGE_KEY = 'narwhster:stickers';
 	const STICKER_UNLOCK_EVENT = 'narwhster:sticker-unlocked';
-
-	const blueprint = document.getElementById('hero-container');
-	const hero = document.getElementById('hero');
-	const stickers: Sticker[] = JSON.parse(blueprint?.dataset.stickers ?? '[]');
-
-	const STICKER_SIZE_PX = hero!.clientHeight * 0.5;
 	
-	const rects = getSpawnRects(STICKER_SIZE_PX);
+	let removeHeroStickerClickListener: (() => void) | undefined;
 
 	function unlockSticker(id: string): void {
 		const stickers = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
@@ -71,18 +65,19 @@ const stickers = (await getCollection('stickers'))
 	}
 
 	function pickWeightedSticker(items: Sticker[]): Sticker | undefined {
-		const totalWeight = items.reduce((sum, sticker) => sum + sticker.weight, 0);
+		const toRandomize = items.filter((sticker) => sticker.weight > 0);
+		const totalWeight = toRandomize.reduce((sum, sticker) => sum + sticker.weight, 0);
 		let target = Math.random() * totalWeight;
 
-		for (const sticker of items) {
+		for (const sticker of toRandomize) {
 			target -= sticker.weight;
 			if (target <= 0) return sticker;
 		}
 
-		return items.at(-1);
+		return toRandomize.at(-1);
 	}
 
-	function getSpawnRects(stickerSize: number): Rect[] {
+	function getSpawnRects(blueprint: HTMLElement, hero: HTMLElement, stickerSize: number): Rect[] {
 		if (!blueprint || !hero) return [];
 
 		const containerRect = blueprint.getBoundingClientRect();
@@ -139,9 +134,12 @@ const stickers = (await getCollection('stickers'))
 		return { x, y };
 	}
 
-	function spawnSticker(sticker: Sticker): void {
-		if (!blueprint || !hero) return;
-
+	function spawnSticker(
+		blueprint: HTMLElement,
+		rects: Rect[],
+		stickerSize: number,
+		sticker: Sticker,
+	): void {
 		const image = document.createElement('img');
 
 		image.className = 'spawned-hero-sticker';
@@ -150,8 +148,8 @@ const stickers = (await getCollection('stickers'))
 		image.decoding = 'async';
 		image.loading = 'eager';
 		image.setAttribute('aria-hidden', 'true');
-		image.style.width = `${STICKER_SIZE_PX}px`;
-		image.style.setProperty('--tilt', `${Math.random() * 28 - 14}deg`);
+		image.style.width = `${stickerSize}px`;
+		image.style.setProperty('--tilt', `${(Math.random() > 0.5 ? 45 : -45) + Math.random() * 40 - 20}deg`);
 
 		const position = nextStickerPosition(rects);
 
@@ -161,13 +159,35 @@ const stickers = (await getCollection('stickers'))
 		blueprint.append(image);
 	}
 
-	hero?.addEventListener('click', () => {
-		const sticker = pickWeightedSticker(stickers);
-		if (!sticker) return;
+	function setupHeroStickerSpawner(): void {
+		removeHeroStickerClickListener?.();
+		removeHeroStickerClickListener = undefined;
 
-		spawnSticker(sticker);
-		unlockSticker(sticker.id);
-	});
+		const blueprint = document.getElementById('hero-container');
+		const hero = document.getElementById('hero');
+
+		if (!(blueprint instanceof HTMLElement) || !(hero instanceof HTMLElement)) return;
+
+		const stickers: Sticker[] = JSON.parse(blueprint.dataset.stickers ?? '[]');
+		const stickerSize = hero.clientHeight * 0.5;
+		const rects = getSpawnRects(blueprint, hero, stickerSize);
+
+		function handleHeroClick(): void {
+			const sticker = pickWeightedSticker(stickers);
+			if (!sticker) return;
+
+			spawnSticker(blueprint, rects, stickerSize, sticker);
+			unlockSticker(sticker.id);
+		}
+
+		hero.addEventListener('click', handleHeroClick);
+		removeHeroStickerClickListener = () => {
+			hero.removeEventListener('click', handleHeroClick);
+		};
+	}
+
+	document.addEventListener('astro:page-load', setupHeroStickerSpawner);
+	setupHeroStickerSpawner();
 </script>
 
 <style>

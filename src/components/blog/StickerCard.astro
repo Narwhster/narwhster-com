@@ -11,10 +11,13 @@ const stickerEntry = await getEntry(sticker);
 if (!stickerEntry) {
 	throw new Error(`Sticker note "${id}" references unknown sticker "${sticker.id}".`);
 }
+
 ---
 
 <a class="sticker-card" href={topicHref(topic, id)} aria-label={title} data-unlock-sticker={sticker.id} style={`--tilt: ${tilt}deg;`}>
-	<img class="sticker-image" src={stickerEntry.data.svg.src} alt="" width="180" height="180" loading="lazy" decoding="async" aria-hidden="true" />
+	<span class="sticker-frame" style={`--sticker-mask: url("${stickerEntry.data.svg.src}")`}>
+		<img class="sticker-image" src={stickerEntry.data.svg.src} alt="" width="180" height="180" loading="lazy" decoding="async" aria-hidden="true" />
+	</span>
 	<span class="title-group">
 		<strong>{title}</strong>
 		<span class="topic">{topic}</span>
@@ -43,8 +46,33 @@ if (!stickerEntry) {
 		transform: rotate(0deg);
 	}
 
+	.sticker-frame {
+		position: relative;
+		display: inline-block;
+		width: min(15rem, 100%);
+	}
+
+	.sticker-frame::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(
+			120deg,
+			rgba(255, 255, 255, 0) 20%,
+			rgba(255, 255, 255, 0.3) 30%,
+			rgba(255, 255, 255, 0) 40%
+		);
+		background-size: 200% 100%;
+		background-position: 200% 0;
+		animation: shineSweep 15s ease-in-out infinite;
+		-webkit-mask: var(--sticker-mask) center / contain no-repeat;
+		mask: var(--sticker-mask) center / contain no-repeat;
+	}
+
 	.sticker-image {
-		width: min(12.75rem, 100%);
+		display: block;
+		width: 100%;
 		height: auto;
 		object-fit: contain;
 		filter: var(--drop-shadow);
@@ -78,5 +106,15 @@ if (!stickerEntry) {
 
 	.card-date {
 		display: block;
+	}
+
+	@keyframes shineSweep {
+		from {
+			background-position: 200% 0;
+		}
+
+		to {
+			background-position: 0% 0;
+		}
 	}
 </style>

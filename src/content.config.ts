@@ -46,11 +46,12 @@ const notes = defineCollection({
 
 const stickers = defineCollection({
   loader: glob({ base: "./src/content/stickers", pattern: "**/*.json" }),
-  schema: ({ image }) => z.object({
-    name: z.string(),
-    weight: z.number().positive(),
-    svg: image(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      weight: z.number().nonnegative(),
+      svg: image(),
+    }),
 });
 
 export const collections = { notes, stickers };

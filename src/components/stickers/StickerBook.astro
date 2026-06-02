@@ -10,7 +10,7 @@ const stickers = (await getCollection('stickers'))
 	}));
 ---
 
-<aside id="sticker-book" class="sticker-book-modal" aria-label="Sticker book" transition:persist="sticker-book">
+<aside id="sticker-book" class="sticker-book-modal" aria-label="Sticker book" data-pagefind-ignore="all" transition:persist="sticker-book">
 	<button class="sticker-book-backdrop" type="button" aria-label="Close sticker book" data-sticker-book-close></button>
 	<section class="sticker-book-panel" role="dialog" aria-modal="true" aria-labelledby="sticker-book-title">
 		<header class="sticker-book-header">
