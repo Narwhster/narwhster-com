@@ -10,15 +10,15 @@ const stickers = (await getCollection('stickers'))
 	}));
 ---
 
-<aside id="sticker-book" class="sticker-book-modal" aria-label="Sticker book">
-	<a class="sticker-book-backdrop" href="#" aria-label="Close sticker book"></a>
+<aside id="sticker-book" class="sticker-book-modal" aria-label="Sticker book" transition:persist="sticker-book">
+	<button class="sticker-book-backdrop" type="button" aria-label="Close sticker book" data-sticker-book-close></button>
 	<section class="sticker-book-panel" role="dialog" aria-modal="true" aria-labelledby="sticker-book-title">
 		<header class="sticker-book-header">
 			<div>
 				<h2 id="sticker-book-title">Sticker book</h2>
 				<p><span data-sticker-book-count>0 / {stickers.length}</span></p>
 			</div>
-			<a class="sticker-book-close" href="#" aria-label="Close sticker book">&times;</a>
+			<button class="sticker-book-close" type="button" aria-label="Close sticker book" data-sticker-book-close>&times;</button>
 		</header>
 		<div class="sticker-book-grid">
 			{stickers.map((sticker) => (
@@ -72,6 +72,36 @@ const stickers = (await getCollection('stickers'))
 		}
 
 		return diff;
+	}
+
+	function unlockSticker(id: string): void {
+		const unlocked = unlockedStickerIds();
+		const nextUnlocked = new Set([...unlocked, id]);
+
+		localStorage.setItem(STORAGE_KEY, JSON.stringify([...nextUnlocked].sort()));
+
+		if (unlocked.size !== nextUnlocked.size) {
+			window.dispatchEvent(new CustomEvent(STICKER_UNLOCK_EVENT, { detail: { id } }));
+		}
+	}
+
+	function unlockClickedSticker(event: MouseEvent): void {
+		const target = event.target instanceof Element
+			? event.target.closest<HTMLElement>('[data-unlock-sticker]')
+			: null;
+		const id = target?.dataset.unlockSticker;
+
+		if (id) unlockSticker(id);
+	}
+
+	function openStickerBook(event: Event): void {
+		event.preventDefault();
+		stickerBook?.classList.add('is-open');
+	}
+
+	function closeStickerBook(event: Event): void {
+		event.preventDefault();
+		stickerBook?.classList.remove('is-open');
 	}
 
 	function cueStickerBookTrigger(): void {
@@ -211,6 +241,14 @@ const stickers = (await getCollection('stickers'))
 	window.addEventListener('pageshow', renderUnlockedStickers);
 	window.addEventListener('storage', renderUpdatedSticker);
 	window.addEventListener(STICKER_UNLOCK_EVENT, renderUnlockedStickerEvent);
+	document.addEventListener('click', unlockClickedSticker);
+	stickerBookTrigger?.addEventListener('click', openStickerBook);
+
+	for (const control of document.querySelectorAll<HTMLElement>('[data-sticker-book-close]')) {
+		control.addEventListener('click', closeStickerBook);
+	}
+
+	renderUnlockedStickers();
 </script>
 
 <style>
@@ -230,7 +268,7 @@ const stickers = (await getCollection('stickers'))
 			visibility 0.18s ease;
 	}
 
-	.sticker-book-modal:target {
+	.sticker-book-modal.is-open {
 		visibility: visible;
 		opacity: 1;
 		pointer-events: auto;
@@ -239,7 +277,10 @@ const stickers = (await getCollection('stickers'))
 	.sticker-book-backdrop {
 		position: absolute;
 		inset: 0;
+		padding: 0;
+		border: 0;
 		background: color-mix(in srgb, var(--primary) 35%, transparent);
+		cursor: pointer;
 	}
 
 	.sticker-book-panel {
@@ -278,7 +319,12 @@ const stickers = (await getCollection('stickers'))
 		place-items: center;
 		width: 2rem;
 		aspect-ratio: 1;
+		padding: 0;
+		background: none;
+		border: 0;
 		color: var(--primary);
+		cursor: pointer;
+		font-family: inherit;
 		font-size: 1.5rem;
 		text-decoration: none;
 	}

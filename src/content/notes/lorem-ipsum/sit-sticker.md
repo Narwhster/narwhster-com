@@ -2,9 +2,8 @@
 type: "sticker"
 title: "Sit"
 pubDate: "2026-05-22"
-icon: "square"
+sticker: "b"
 url: "https://example.com/"
 side: "right"
-color: "green"
 tilt: 4
 ---

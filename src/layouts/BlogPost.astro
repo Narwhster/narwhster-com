@@ -12,7 +12,7 @@ type Props = CollectionEntry<'notes'>['data'] & { type: 'post' } & { topic?: str
 const { title, description, pubDate, heroImage, topic } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="en" transition:animate="none">
 	<head>
 		<BaseHead title={title} description={description} />
 		<style>

@@ -12,10 +12,10 @@ import StickerBook from './stickers/StickerBook.astro';
 			<HeaderLink href="/topics">topics</HeaderLink>
 		</div>
 		<div class="feed-links">
-			<a class="icon-link album-link" href="#sticker-book" aria-label="Sticker book" title="Sticker book" data-sticker-book-trigger>
+			<button class="icon-link album-link" type="button" aria-label="Sticker book" title="Sticker book" data-sticker-book-trigger transition:persist="sticker-book-trigger">
 				<Icon name="tabler:album" width="32" height="32" aria-hidden="true" />
 				<span class="sr-only">Sticker book</span>
-			</a>
+			</button>
 			<a class="icon-link rss-link" href="/rss.xml" type="application/rss+xml" aria-label="RSS feed" title="RSS feed">
 				<Icon name="tabler:file-rss" width="32" height="32" aria-hidden="true" />
 				<span class="sr-only">RSS feed</span>
@@ -59,24 +59,26 @@ import StickerBook from './stickers/StickerBook.astro';
 		display: flex;
 		align-items: center;
 	}
-	nav a.icon-link {
+	nav .icon-link {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		background: none;
+		border: 0;
 		border-bottom: none;
 		border-radius: 4px;
 		color: var(--primary);
 		cursor: pointer;
 		padding: 0.2em 0.5em;
 		font-size: 1.2em;
+		font-family: inherit;
 		transition: all 0.2s ease-in-out;
 	}
-	nav a.icon-link:hover {
+	nav .icon-link:hover {
 		transform: scale(1.1) rotate(10deg);
 		transition: all 0.2s ease-in-out;
 	}
-	nav a.album-link.is-celebrating {
+	nav .album-link.is-celebrating {
 		transition: none;
 		animation: sticker-book-button-shake 0.72s ease-in-out;
 		color: var(--accent-secondary);
@@ -100,7 +102,7 @@ import StickerBook from './stickers/StickerBook.astro';
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		nav a.album-link.is-celebrating {
+		nav .album-link.is-celebrating {
 			animation: none;
 		}
 	}

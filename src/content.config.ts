@@ -1,4 +1,4 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -31,19 +31,8 @@ const notes = defineCollection({
         z.object({
           type: z.literal("sticker"),
           url: z.string(),
-          icon: z.string(),
+          sticker: reference("stickers"),
           side: z.enum(["left", "right"]).default("right"),
-          color: z
-            .enum([
-              "red",
-              "orange",
-              "yellow",
-              "green",
-              "blue",
-              "indigo",
-              "violet",
-            ])
-            .default("blue"),
         }),
       ])
       .and(

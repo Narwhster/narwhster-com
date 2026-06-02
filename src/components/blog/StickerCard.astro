@@ -1,18 +1,20 @@
 ---
-import { Icon } from 'astro-icon/components';
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import FormattedDate from '../FormattedDate.astro';
 import { topicHref } from '../../lib/topics';
 
 type Props = CollectionEntry<'notes'>['data'] & { type: 'sticker' } & { id: string; topic: string };
 
-const { id, title, icon, pubDate, topic, color, tilt } = Astro.props;
+const { id, title, sticker, pubDate, topic, tilt } = Astro.props;
+const stickerEntry = await getEntry(sticker);
+
+if (!stickerEntry) {
+	throw new Error(`Sticker note "${id}" references unknown sticker "${sticker.id}".`);
+}
 ---
 
-<a class="sticker-card" href={topicHref(topic, id)} aria-label={title} style={`--sticker-color: var(--card-${color}); --tilt: ${tilt}deg;`}>
-	<div class="sticker-shape">
-		<Icon name={`tabler:${icon}`} width="108" height="108" aria-hidden="true" />
-	</div>
+<a class="sticker-card" href={topicHref(topic, id)} aria-label={title} data-unlock-sticker={sticker.id} style={`--tilt: ${tilt}deg;`}>
+	<img class="sticker-image" src={stickerEntry.data.svg.src} alt="" width="180" height="180" loading="lazy" decoding="async" aria-hidden="true" />
 	<span class="title-group">
 		<strong>{title}</strong>
 		<span class="topic">{topic}</span>
@@ -41,20 +43,15 @@ const { id, title, icon, pubDate, topic, color, tilt } = Astro.props;
 		transform: rotate(0deg);
 	}
 
-	.sticker-shape {
-		display: grid;
-		place-items: center;
-		box-sizing: border-box;
+	.sticker-image {
 		width: min(12.75rem, 100%);
-		aspect-ratio: 1;
-		background: var(--sticker-color);
-		border: 10px solid color-mix(in srgb, white 80%, var(--sticker-color));
-		border-radius: 34% 66% 58% 42% / 45% 38% 62% 55%;
+		height: auto;
+		object-fit: contain;
 		filter: var(--drop-shadow);
 		transition: filter 0.2s ease;
 	}
 
-	.sticker-card:hover .sticker-shape {
+	.sticker-card:hover .sticker-image {
 		filter: var(--drop-shadow-lg);
 	}
 

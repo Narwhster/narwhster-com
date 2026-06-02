@@ -2,9 +2,8 @@
 type: "sticker"
 title: "Lorem"
 pubDate: "2026-05-26"
-icon: "circle"
+sticker: "a"
 url: "https://example.com/"
 side: "left"
-color: "red"
 tilt: -4
 ---

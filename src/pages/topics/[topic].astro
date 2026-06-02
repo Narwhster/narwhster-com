@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
@@ -33,13 +32,28 @@ export async function getStaticPaths() {
 }
 
 const { topic } = Astro.props as { topic: string };
+const stickersById = new Map(
+	(await getCollection('stickers')).map((sticker) => [sticker.id, sticker]),
+);
 const entries = allEntries
 	.filter((entry) => topicFromId(entry.id) === topic)
-	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf())
+	.map((entry) => ({
+		entry,
+		sticker: entry.data.type === 'sticker'
+			? stickersById.get(entry.data.sticker.id)
+			: undefined,
+	}));
+
+for (const { entry, sticker } of entries) {
+	if (entry.data.type === 'sticker' && !sticker) {
+		throw new Error(`Sticker note "${entry.id}" references unknown sticker "${entry.data.sticker.id}".`);
+	}
+}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
 	<head>
 		<BaseHead title={`${topic} - ${SITE_TITLE}`} description={`Posts in ${topic}`} />
 	</head>
@@ -50,13 +64,11 @@ const entries = allEntries
 				<h1>{topic}</h1>
 			</header>
 			<section class="timeline" aria-label={`${topic} timeline`}>
-				{entries.map((entry) => (
+				{entries.map(({ entry, sticker }) => (
 					<div id={entry.id} class:list={['timeline-item', entry.data.type, entry.data.type === 'sticker' && entry.data.side]}>
 						{entry.data.type === 'sticker' && (
-							<a class="topic-sticker" href={entry.data.url} aria-label={entry.data.title} style={`--tilt: ${entry.data.tilt}deg;`}>
-								<span class="sticker-shape" style={`--sticker-color: var(--card-${entry.data.color});`}>
-									<Icon name={`tabler:${entry.data.icon}`} width="64" height="64" aria-hidden="true" />
-								</span>
+							<a class="topic-sticker" href={entry.data.url} aria-label={entry.data.title} data-unlock-sticker={entry.data.sticker.id} style={`--tilt: ${entry.data.tilt}deg;`}>
+								<img class="sticker-image" src={sticker!.data.svg.src} alt="" width="112" height="112" loading="lazy" decoding="async" aria-hidden="true" />
 								<strong>{entry.data.title}</strong>
 								<span class="card-date"><FormattedDate date={entry.data.pubDate} /></span>
 							</a>
@@ -209,15 +221,10 @@ const entries = allEntries
 		left: calc(100% + 5rem);
 	}
 
-	.sticker-shape {
-		display: grid;
-		place-items: center;
-		box-sizing: border-box;
+	.sticker-image {
 		width: 7rem;
-		aspect-ratio: 1;
-		background: var(--sticker-color);
-		border: 7px solid color-mix(in srgb, white 80%, var(--sticker-color));
-		border-radius: 34% 66% 58% 42% / 45% 38% 62% 55%;
+		height: auto;
+		object-fit: contain;
 		filter: var(--drop-shadow);
 	}
 
@@ -235,7 +242,7 @@ const entries = allEntries
 			text-align: left;
 		}
 
-		.topic-sticker .sticker-shape {
+		.topic-sticker .sticker-image {
 			width: 5rem;
 		}
 	}
