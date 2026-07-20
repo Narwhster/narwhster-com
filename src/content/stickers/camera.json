@@ -1,5 +1,5 @@
 {
   "name": "Camera",
-  "weight": 1000,
+  "weight": 10000,
   "svg": "../../assets/stickers/camera.svg"
 }
